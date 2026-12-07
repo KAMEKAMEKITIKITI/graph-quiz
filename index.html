@@ -1,382 +1,499 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>グラフで走れ！</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>グラフで走れ！列車運転ゲーム</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+  * { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      padding: 20px;
-      color: #263342;
-      background: #f1f6fa;
-      font-family: sans-serif;
-      line-height: 1.6;
-    }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: #edf4f8;
+    color: #263746;
+    font-family: sans-serif;
+    line-height: 1.6;
+  }
 
-    main {
-      max-width: 800px;
-      margin: auto;
-      padding: 24px;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px #00000012;
-    }
+  main {
+    max-width: 850px;
+    margin: auto;
+    padding: 22px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px #0002;
+  }
 
-    h1 {
-      margin-top: 0;
-      color: #17649c;
-    }
+  h1 {
+    margin: 0 0 10px;
+    color: #17649c;
+  }
 
-    .instructions {
-      background: #eaf5fc;
-      padding: 12px 16px;
-      border-radius: 8px;
-    }
+  h2 {
+    margin: 20px 0 8px;
+    font-size: 18px;
+  }
 
-    .graph {
-      width: 100%;
-      display: block;
-      margin: 10px 0;
-    }
+  .mission {
+    padding: 12px 16px;
+    background: #e8f4fb;
+    border-radius: 8px;
+  }
 
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-    }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px;
+  }
 
-    .control {
-      padding: 10px;
-      background: #f4f7f9;
-      border-radius: 8px;
-    }
+  .control {
+    padding: 10px;
+    background: #f2f6f8;
+    border-radius: 8px;
+  }
 
-    .control label {
-      display: block;
-      font-weight: bold;
-    }
+  .control label {
+    display: block;
+    font-weight: bold;
+  }
 
-    .control input {
-      width: 100%;
-    }
+  select {
+    width: 100%;
+    margin-top: 5px;
+    padding: 7px;
+    font-size: 16px;
+  }
 
-    .value {
-      color: #17649c;
-      font-weight: bold;
-    }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
 
-    .track {
-      position: relative;
-      height: 75px;
-      margin: 20px 0 10px;
-      border-bottom: 4px solid #71808d;
-    }
+  .track {
+    position: relative;
+    height: 100px;
+    margin: 12px 16px 0;
+    border-bottom: 4px solid #687985;
+  }
 
-    .lane {
-      position: absolute;
-      left: 25px;
-      right: 25px;
-      bottom: 0;
-      height: 100%;
-    }
+  .limited {
+    position: absolute;
+    bottom: 0;
+    height: 22px;
+    background: #ffd897;
+    border-left: 2px solid #d77b00;
+    border-right: 2px solid #d77b00;
+  }
 
-    .car {
-      position: absolute;
-      left: 0;
-      bottom: 2px;
-      transform: translateX(-50%);
-      font-size: 30px;
-      line-height: 1;
-    }
+  .station {
+    position: absolute;
+    bottom: 0;
+    height: 70px;
+    border-left: 3px dashed #d83e3e;
+  }
 
-    .goal {
-      position: absolute;
-      left: 56%;
-      bottom: 0;
-      height: 60px;
-      border-left: 3px dashed #e05a47;
-    }
+  .station span {
+    position: absolute;
+    left: 4px;
+    top: 0;
+    width: 75px;
+    color: #b52e2e;
+    font-size: 13px;
+    font-weight: bold;
+  }
 
-    .goal span {
-      position: absolute;
-      left: 5px;
-      top: 0;
-      width: 105px;
-      color: #c43d30;
-      font-size: 13px;
-      font-weight: bold;
-    }
+  .train {
+    position: absolute;
+    bottom: 2px;
+    transform: translateX(-50%);
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: #176fa8;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+  }
 
-    .track-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: #52606d;
-    }
+  .track-labels {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 16px;
+    font-size: 13px;
+  }
 
-    button {
-      margin: 12px 8px 0 0;
-      padding: 10px 18px;
-      border: 0;
-      border-radius: 8px;
-      background: #176fa8;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+  button {
+    margin: 12px 8px 0 0;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #176fa8;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
 
-    button:disabled {
-      background: #9baeb9;
-      cursor: not-allowed;
-    }
+  button:disabled {
+    background: #9baeb9;
+    cursor: not-allowed;
+  }
 
-    #reset {
-      background: #627381;
-    }
+  #reset { background: #627381; }
 
-    #result {
-      min-height: 3em;
-      margin-top: 16px;
-      font-weight: bold;
-    }
+  #status {
+    margin-top: 16px;
+    padding: 12px;
+    background: #f2f6f8;
+    border-radius: 8px;
+    min-height: 80px;
+  }
 
-    .note {
-      color: #52606d;
-      font-size: 14px;
-    }
-  </style>
+  .small {
+    color: #52606d;
+    font-size: 14px;
+  }
+</style>
 </head>
 
 <body>
 <main>
   <h1>グラフで走れ！</h1>
-
-  <div class="instructions">
-    5秒間の速度を決めて、<strong>28 m先のゴール</strong>に止まろう！<br>
-    それぞれの速度は、1秒間続きます。
+  <div class="mission">
+    <strong>ミッション：列車を安全に駅へ！</strong><br>
+    ・駅はスタートから <strong>44 m</strong> 先<br>
+    ・<strong>12〜20 m</strong> の区間は速度 <strong>4 m/s以下</strong><br>
+    ・12秒後、駅の位置で速度を <strong>0 m/s</strong> にする
   </div>
 
-  <svg
-    id="graph"
-    class="graph"
-    viewBox="0 0 600 270"
-    role="img"
-    aria-label="速度と時間のグラフ"
-  ></svg>
-
+  <h2>1. 加速度を決めよう</h2>
+  <p class="small">
+    2秒ごとに加速度を設定します。プラスで加速、マイナスで減速。
+    列車は後ろ向きには走らず、速度が0になると止まります。
+  </p>
   <div id="controls" class="controls"></div>
 
-  <div class="track" aria-label="車の走行コース">
-    <div class="lane">
-      <div class="goal"><span>ゴール 28 m</span></div>
-      <div id="car" class="car" aria-label="車">🚗</div>
-    </div>
+  <h2>2. 速度–時間グラフを確認</h2>
+  <p class="small">
+    設定から予測されるグラフです。走行中は赤い線が現在の時刻を示します。
+  </p>
+  <svg id="graph" viewBox="0 0 650 270"
+       role="img" aria-label="予測される速度と時間のグラフ"></svg>
+
+  <h2>3. 走らせよう</h2>
+  <p class="small">オレンジ色の区間が速度制限区間です。</p>
+
+  <div class="track">
+    <div id="limited" class="limited"></div>
+    <div id="station" class="station"><span>駅 44 m</span></div>
+    <div id="train" class="train">列車</div>
   </div>
   <div class="track-labels">
     <span>スタート 0 m</span>
-    <span>50 m</span>
+    <span id="trackEnd"></span>
   </div>
 
-  <button id="run">走らせる</button>
+  <button id="run">運転開始</button>
   <button id="reset">リセット</button>
 
-  <div id="result" aria-live="polite">
-    速度を決めて「走らせる」を押してください。
+  <div id="status" aria-live="polite">
+    加速度を設定して「運転開始」を押してください。
   </div>
 
-  <p class="note">
-    ※ このゲームでは、各区間の速度が切り替わる瞬間を
-    理想化して、速度が一瞬で変わるものとしています。
+  <p class="small">
+    ※ 空気抵抗や摩擦は考えず、設定した加速度が各区間で一定とします。
+    停車中は、マイナスの加速度を設定しても後退しないものとします。
+    駅の前後0.5 m以内を停車成功と判定します。
   </p>
 </main>
 
 <script>
-  const GOAL = 28;
-  const MAX_DISTANCE = 50;
-  const SEGMENT_SECONDS = 1;
-  const initialSpeeds = [2, 3, 4, 3, 2];
+  const GOAL = 44;
+  const ZONE_START = 12;
+  const ZONE_END = 20;
+  const SPEED_LIMIT = 4;
+
+  const SEGMENT_TIME = 2;
+  const STEPS_PER_SEGMENT = 100;
+  const DT = SEGMENT_TIME / STEPS_PER_SEGMENT;
+  const TOTAL_TIME = 12;
+
+  const initialAccelerations = [1, 0, 0, 0, 0, -1];
 
   const controls = document.getElementById("controls");
   const graph = document.getElementById("graph");
-  const car = document.getElementById("car");
-  const result = document.getElementById("result");
+  const train = document.getElementById("train");
+  const limited = document.getElementById("limited");
+  const station = document.getElementById("station");
+  const trackEnd = document.getElementById("trackEnd");
+  const status = document.getElementById("status");
   const runButton = document.getElementById("run");
   const resetButton = document.getElementById("reset");
 
-  let sliders = [];
+  let selects = [];
+  let route = [];
+  let trackMax = 60;
   let animationId = null;
 
   function createControls() {
-    initialSpeeds.forEach((speed, index) => {
+    initialAccelerations.forEach((initial, index) => {
       const box = document.createElement("div");
       box.className = "control";
-      box.innerHTML = `
-        <label for="speed-${index}">${index}〜${index + 1}秒</label>
-        <input
-          id="speed-${index}"
-          type="range"
-          min="0"
-          max="10"
-          step="1"
-          value="${speed}"
-        >
-        <span class="value">${speed} m/s</span>
-      `;
 
-      const slider = box.querySelector("input");
-      const value = box.querySelector(".value");
+      const label = document.createElement("label");
+      label.htmlFor = `acc-${index}`;
+      label.textContent = `${index * 2}〜${index * 2 + 2}秒`;
 
-      slider.addEventListener("input", () => {
-        value.textContent = `${slider.value} m/s`;
-        drawGraph();
-        result.textContent = "速度を決めて「走らせる」を押してください。";
-        moveCar(0);
+      const select = document.createElement("select");
+      select.id = `acc-${index}`;
+      select.setAttribute("aria-label",
+        `${index * 2}秒から${index * 2 + 2}秒の加速度`);
+
+      [-2, -1, 0, 1, 2].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = `${value > 0 ? "+" : ""}${value} m/s²`;
+        if (value === initial) option.selected = true;
+        select.appendChild(option);
       });
 
-      sliders.push(slider);
+      select.addEventListener("change", updatePlan);
+
+      box.appendChild(label);
+      box.appendChild(select);
       controls.appendChild(box);
+      selects.push(select);
     });
   }
 
-  function getSpeeds() {
-    return sliders.map(slider => Number(slider.value));
+  function getAccelerations() {
+    return selects.map(select => Number(select.value));
   }
 
-  function drawGraph() {
-    const speeds = getSpeeds();
-    const left = 55;
-    const bottom = 220;
-    const segmentWidth = 100;
-    const scaleY = 20;
-
-    let parts = [];
-
-    // 目盛りと横線
-    for (let speed = 0; speed <= 10; speed += 2) {
-      const y = bottom - speed * scaleY;
-      parts.push(`
-        <line x1="${left}" y1="${y}" x2="555" y2="${y}"
-          stroke="#dce4ea" stroke-width="1" />
-        <text x="45" y="${y + 5}" text-anchor="end"
-          font-size="14" fill="#52606d">${speed}</text>
-      `);
+  // 一定加速度のもとで短い時間だけ進める。
+  // 途中で速度が0になった場合は、その時点で停車する。
+  function advance(position, velocity, acceleration, dt) {
+    if (velocity === 0 && acceleration <= 0) {
+      return { position, velocity: 0 };
     }
 
-    // 各区間の面積
-    speeds.forEach((speed, index) => {
-      const x = left + index * segmentWidth;
-      const y = bottom - speed * scaleY;
-      const height = speed * scaleY;
+    const newVelocity = velocity + acceleration * dt;
 
-      parts.push(`
-        <rect x="${x}" y="${y}" width="${segmentWidth}" height="${height}"
-          fill="#9ed4f2" stroke="#ffffff" stroke-width="1" />
-      `);
-    });
+    if (newVelocity < 0) {
+      const stopTime = -velocity / acceleration;
+      const distance =
+        velocity * stopTime + 0.5 * acceleration * stopTime ** 2;
 
-    // 階段状のグラフ
-    let path = `M ${left} ${bottom - speeds[0] * scaleY}`;
-    speeds.forEach((speed, index) => {
-      const right = left + (index + 1) * segmentWidth;
-      path += ` H ${right}`;
-      if (index < speeds.length - 1) {
-        path += ` V ${bottom - speeds[index + 1] * scaleY}`;
+      return { position: position + distance, velocity: 0 };
+    }
+
+    return {
+      position: position + velocity * dt + 0.5 * acceleration * dt ** 2,
+      velocity: newVelocity
+    };
+  }
+
+  function makeRoute(accelerations) {
+    let position = 0;
+    let velocity = 0;
+    let points = [{ time: 0, position, velocity }];
+
+    accelerations.forEach((acceleration, segment) => {
+      for (let step = 1; step <= STEPS_PER_SEGMENT; step++) {
+        const next = advance(position, velocity, acceleration, DT);
+        position = next.position;
+        velocity = next.velocity;
+
+        points.push({
+          time: segment * SEGMENT_TIME + step * DT,
+          position,
+          velocity
+        });
       }
     });
 
-    parts.push(`
-      <path d="${path}" fill="none" stroke="#126da5" stroke-width="3" />
-      <line x1="${left}" y1="20" x2="${left}" y2="${bottom}"
-        stroke="#263342" stroke-width="2" />
-      <line x1="${left}" y1="${bottom}" x2="555" y2="${bottom}"
-        stroke="#263342" stroke-width="2" />
-    `);
+    return points;
+  }
 
-    for (let time = 0; time <= 5; time++) {
-      const x = left + time * segmentWidth;
+  function updateTrack() {
+    const finalPosition = route[route.length - 1].position;
+    trackMax = Math.max(60, Math.ceil((finalPosition + 5) / 10) * 10);
+
+    limited.style.left = `${ZONE_START / trackMax * 100}%`;
+    limited.style.width = `${(ZONE_END - ZONE_START) / trackMax * 100}%`;
+    station.style.left = `${GOAL / trackMax * 100}%`;
+    trackEnd.textContent = `${trackMax} m`;
+    moveTrain(0);
+  }
+
+  function moveTrain(position) {
+    train.style.left = `${position / trackMax * 100}%`;
+  }
+
+  function drawGraph(currentTime = null) {
+    const left = 55;
+    const right = 620;
+    const top = 20;
+    const bottom = 220;
+
+    const maxVelocity = Math.max(...route.map(point => point.velocity));
+    const graphMax = Math.max(6, Math.ceil(maxVelocity / 2) * 2);
+
+    const x = time => left + time / TOTAL_TIME * (right - left);
+    const y = velocity => bottom - velocity / graphMax * (bottom - top);
+
+    let parts = [];
+
+    for (let velocity = 0; velocity <= graphMax; velocity += 2) {
+      const py = y(velocity);
       parts.push(`
-        <text x="${x}" y="242" text-anchor="middle"
-          font-size="14" fill="#52606d">${time}</text>
+        <line x1="${left}" y1="${py}" x2="${right}" y2="${py}"
+              stroke="#dce4ea" />
+        <text x="45" y="${py + 5}" text-anchor="end"
+              font-size="13" fill="#52606d">${velocity}</text>
       `);
     }
 
+    for (let time = 0; time <= TOTAL_TIME; time += 2) {
+      const px = x(time);
+      parts.push(`
+        <line x1="${px}" y1="${top}" x2="${px}" y2="${bottom}"
+              stroke="#edf1f4" />
+        <text x="${px}" y="242" text-anchor="middle"
+              font-size="13" fill="#52606d">${time}</text>
+      `);
+    }
+
+    const path = route.map((point, index) =>
+      `${index === 0 ? "M" : "L"} ${x(point.time)} ${y(point.velocity)}`
+    ).join(" ");
+
     parts.push(`
-      <text x="10" y="15" font-size="14" fill="#263342">速度 (m/s)</text>
-      <text x="555" y="263" text-anchor="end"
-        font-size="14" fill="#263342">時間 (s)</text>
+      <path d="${path}" fill="none" stroke="#176fa8" stroke-width="3" />
+      <line x1="${left}" y1="${top}" x2="${left}" y2="${bottom}"
+            stroke="#263746" stroke-width="2" />
+      <line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}"
+            stroke="#263746" stroke-width="2" />
+      <text x="5" y="15" font-size="14">速度 (m/s)</text>
+      <text x="${right}" y="264" text-anchor="end" font-size="14">
+        時間 (s)
+      </text>
     `);
+
+    if (currentTime !== null) {
+      const px = x(currentTime);
+      parts.push(`
+        <line x1="${px}" y1="${top}" x2="${px}" y2="${bottom}"
+              stroke="#dc493f" stroke-width="2" stroke-dasharray="5 4" />
+      `);
+    }
 
     graph.innerHTML = parts.join("");
   }
 
-  function moveCar(distance) {
-    const percent = Math.max(0, Math.min(100, distance / MAX_DISTANCE * 100));
-    car.style.left = `${percent}%`;
+  function updatePlan() {
+    route = makeRoute(getAccelerations());
+    updateTrack();
+    drawGraph();
+    status.textContent = "グラフを確認して「運転開始」を押してください。";
   }
 
-  function distanceAt(time, speeds) {
-    let distance = 0;
+  function setRunning(running) {
+    runButton.disabled = running;
+    selects.forEach(select => { select.disabled = running; });
+  }
 
-    speeds.forEach((speed, index) => {
-      const elapsedInSegment = Math.max(
-        0,
-        Math.min(SEGMENT_SECONDS, time - index * SEGMENT_SECONDS)
+  // 制限区間内の各計算点を調べる。
+  // 0.02秒刻みのため、境界付近の判定にはわずかな誤差がある。
+  function findViolation(points) {
+    return points.find(point =>
+      point.position >= ZONE_START &&
+      point.position <= ZONE_END &&
+      point.velocity > SPEED_LIMIT + 0.001
+    );
+  }
+
+  function showResult() {
+    const end = route[route.length - 1];
+    const violation = findViolation(route);
+    const atStation = Math.abs(end.position - GOAL) <= 0.5;
+    const stopped = end.velocity < 0.01;
+
+    const lines = [];
+
+    if (atStation && stopped && !violation) {
+      lines.push("クリア！ 安全に駅へ停車できました。");
+    } else {
+      lines.push("残念！ 作戦を調整してもう一度挑戦しよう。");
+    }
+
+    lines.push(
+      `12秒後の位置：${end.position.toFixed(1)} m / ` +
+      `速度：${end.velocity.toFixed(1)} m/s`
+    );
+
+    if (violation) {
+      lines.push(
+        `速度制限オーバー：${violation.position.toFixed(1)} m地点で ` +
+        `${violation.velocity.toFixed(1)} m/s`
       );
-      distance += speed * elapsedInSegment;
-    });
+    } else {
+      lines.push("速度制限：守れました");
+    }
 
-    return distance;
-  }
+    if (!atStation) {
+      const difference = Math.abs(end.position - GOAL).toFixed(1);
+      lines.push(
+        `駅より ${difference} m ${end.position < GOAL ? "手前" : "先"}です。`
+      );
+    }
 
-  function setRunning(isRunning) {
-    runButton.disabled = isRunning;
-    sliders.forEach(slider => {
-      slider.disabled = isRunning;
+    if (!stopped) {
+      lines.push("12秒後にまだ走っています。減速のタイミングを考えよう。");
+    }
+
+    status.replaceChildren();
+    lines.forEach(line => {
+      const div = document.createElement("div");
+      div.textContent = line;
+      status.appendChild(div);
     });
   }
 
   function run() {
-    const speeds = getSpeeds();
-    const totalTime = speeds.length * SEGMENT_SECONDS;
-    let startTime = null;
-
-    moveCar(0);
     setRunning(true);
-    result.textContent = "走行中！ グラフの面積にも注目してみよう。";
+    let startTime = null;
+    const violation = findViolation(route);
 
     function animate(timestamp) {
       if (startTime === null) startTime = timestamp;
 
-      const time = Math.min((timestamp - startTime) / 1000, totalTime);
-      const distance = distanceAt(time, speeds);
-      moveCar(distance);
+      const time = Math.min((timestamp - startTime) / 1000, TOTAL_TIME);
+      const index = Math.min(
+        Math.floor(time / DT),
+        route.length - 1
+      );
+      const point = route[index];
 
-      if (time < totalTime) {
+      moveTrain(point.position);
+      drawGraph(time);
+
+      const violatedAlready = violation && point.time >= violation.time;
+
+      status.textContent =
+        `${time.toFixed(1)}秒 / 位置 ${point.position.toFixed(1)} m / ` +
+        `速度 ${point.velocity.toFixed(1)} m/s` +
+        (violatedAlready ? "　速度制限オーバー！" : "");
+
+      if (time < TOTAL_TIME) {
         animationId = requestAnimationFrame(animate);
       } else {
         animationId = null;
         setRunning(false);
-
-        const difference = distance - GOAL;
-        const calculation = speeds.map(speed => `${speed}×1`).join(" + ");
-
-        if (Math.abs(difference) < 0.001) {
-          result.textContent =
-            `ゴールぴったり！ 移動距離は ${distance} m。` +
-            ` 計算：${calculation} = ${distance} m`;
-        } else {
-          const direction = difference < 0 ? "手前" : "先";
-          result.textContent =
-            `移動距離は ${distance} m。ゴールの ${Math.abs(difference)} m ${direction}です。` +
-            ` 計算：${calculation} = ${distance} m`;
-        }
+        showResult();
       }
     }
 
@@ -389,24 +506,19 @@
       animationId = null;
     }
 
-    sliders.forEach((slider, index) => {
-      slider.value = initialSpeeds[index];
-      slider.parentElement.querySelector(".value").textContent =
-        `${initialSpeeds[index]} m/s`;
+    selects.forEach((select, index) => {
+      select.value = initialAccelerations[index];
     });
 
     setRunning(false);
-    moveCar(0);
-    drawGraph();
-    result.textContent = "速度を決めて「走らせる」を押してください。";
+    updatePlan();
   }
 
   runButton.addEventListener("click", run);
   resetButton.addEventListener("click", reset);
 
   createControls();
-  drawGraph();
-  moveCar(0);
+  updatePlan();
 </script>
 </body>
 </html>
